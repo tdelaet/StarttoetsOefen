@@ -1,4 +1,4 @@
-/* Wat na je start- of ijkingstoets? — interactief schema.
+/* Wat betekent de start- of ijkingstoets voor jou? — interactief schema voor studenten vóór de toets.
    De student kiest een opleiding en beantwoordt een paar vragen; het schema toont dan
    of hij kan inschrijven en of hij (verplichte) remediëring moet volgen.
 
@@ -136,130 +136,146 @@
   };
   const naamKort = code => EXAMENS[code] ? EXAMENS[code].kort : toets(code).naam;
 
-  const geslaagdVraag = (code, voor) => ({
-    vraag: voor ? `Ben je geslaagd voor ${voor}?` : 'Ben je geslaagd voor de toets?',
-    uitleg: `Je bent geslaagd met ${EXAMENS[code] ? EXAMENS[code].cesuur : CESUUR[code]}. ` +
-            (EXAMENS[code] ? '' : 'Of je geslaagd bent, staat in de resultaatmail die je ten laatste zeven dagen na de toets krijgt.'),
-    opties: [{ id: 'ja', label: 'Ja, ik ben geslaagd' }, { id: 'nee', label: 'Nee, ik ben niet geslaagd' }]
+  // Kop met hoofdletter: 'de starttoets …' → 'De starttoets …'
+  const Hoofd = s => s.charAt(0).toUpperCase() + s.slice(1);
+
+  // De student zit vóór de toets: hij verkent wat er gebeurt als hij slaagt of niet slaagt.
+  const watAlsVraag = (code, deToets, praktisch) => ({
+    vraag: 'Wat wil je weten?',
+    uitleg: `Voor ${deToets} slaag je met ${EXAMENS[code] ? EXAMENS[code].cesuur : CESUUR[code]}.`,
+    opties: [
+      { id: 'slaagt', label: 'Wat als je slaagt?' },
+      { id: 'niet', label: 'Wat als je niet slaagt?' }
+    ].concat(praktisch ? [{ id: 'praktisch', label: 'Wanneer en hoe neem je deel?', sub: 'Data, inschrijven en voorbereiden' }] : [])
   });
 
-  function herkansing(code) {
-    return `Nam je deel in juli? Dan mag je op ${SESSIES.s2} nog een keer deelnemen aan de starttoets ` +
-      `${klein(toets(code).naam)} (inschrijven tot ${SESSIES.s2deadline}). ` +
-      'Slaag je dan wel, dan hoef je geen remediëring te volgen.';
-  }
+  const tweeKansen = code =>
+    `Je kan twee keer deelnemen aan de starttoets ${klein(toets(code).naam)}: op ${SESSIES.s1} en op ${SESSIES.s2}. ` +
+    'Slaag je in juli niet, dan kan je het in augustus opnieuw proberen. Slaag je dan wel, dan hoef je geen remediëring te volgen.';
 
-  function remediering(code, extra) {
+  function remediering(code) {
     const mod = remModules(code);
     const tekst = [
       'De universiteit kan je inschrijving niet weigeren: de starttoets is geen toelatingsexamen. ' +
-      'Wel legt ze je <strong>verplichte remediëring</strong> op' + (mod ? ` voor <strong>${mod}</strong>` : '') + '.',
+      'Wel zal ze je <strong>verplichte remediëring</strong> opleggen' + (mod ? ` voor <strong>${mod}</strong>` : '') + '.',
       'Remediëring zijn lessen en oefeningen, online of op de campus, van 1 tot 3 studiepunten (30 tot 90 uur). ' +
-      'Volg ze het liefst vóór de start van het academiejaar; elke universiteit biedt ze ook nog aan na de start.'
+      'Je volgt ze het best vóór de start van het academiejaar; elke universiteit biedt ze ook nog aan na de start.'
     ];
     if (code === 'bw' || code === 'fa') {
-      tekst.push('Haalde je de deelcesuur voor een onderdeel wel (10/20 voor wiskunde-standaard of voor chemie), ' +
-        'dan hoef je enkel het andere onderdeel te remediëren.');
+      tekst.push('Haal je voor één onderdeel wel de deelcesuur (10/20 voor wiskunde-standaard of voor chemie), ' +
+        'dan moet je enkel het andere onderdeel remediëren.');
     }
-    return tekst.concat(extra || []);
+    return tekst;
   }
 
   const univLinks = () => UNIVS.map(([n, u]) => [u, n]);
+
+  function praktisch(code, extra, oefen) {
+    const t = toets(code);
+    const start = isStart(code);
+    return {
+      uitkomst: 'blauw', titel: 'Zo neem je deel',
+      tekst: [
+        start
+          ? `De starttoets ${klein(t.naam)} vindt in 2027 twee keer plaats: op <strong>${SESSIES.s1}</strong> ` +
+            `(inschrijven tot ${SESSIES.s1deadline}) en op <strong>${SESSIES.s2}</strong> (inschrijven tot ${SESSIES.s2deadline}). ` +
+            'Je mag aan beide sessies deelnemen.'
+          : `De ijkingstoets ${klein(t.naam)} vindt enkel plaats op <strong>${SESSIES.s1}</strong> (inschrijven tot ${SESSIES.s1deadline}).`,
+        'Inschrijven is gratis en kan vanaf 15 januari: eerst maak je een account aan, daarna schrijf je je in voor een toets en locatie. ' +
+        'De deadlines zijn strikt. Je kan niet aan twee toetsen op dezelfde dag deelnemen.',
+        'De toets duurt drie uur, plus een uur extra tijd voor iedereen. Hij bestaat uit meerkeuzevragen met vier antwoorden; ' +
+        'een vraag blanco laten kan niet. Studeren is niet verplicht, maar voorbereiden is wel aangeraden: ' +
+        'bekijk de inhoud en oefen met de oude toetsen onder <em>Voorbereiding</em>.',
+        'Na de toets krijg je een deelnameattest, en binnen zeven dagen je resultaat met feedback.'
+      ].concat(extra),
+      acties: [oefen],
+      links: [LINK.inschrijven, LINK.vind, [SITE + '/opleidingen/' + OPL + '/voorbereiding', 'Voorbereiding: oude toetsen en oefenreeksen']]
+    };
+  }
 
   function knoopStart(code, pad) {
     const t = toets(code);
     const [a1, a2, a3] = pad;
     const oefen = { href: 'index.html#/toets/' + code, label: 'Oefen een echte vraag van de starttoets ' + klein(t.naam) };
+    const deEigen = 'de ' + klein(naamToets(code));
     const extraEt = code === 'et'
       ? ['Let op: voor Engineering Technology (KU Leuven Groep T) is ook deelname aan de introductory course een voorwaarde om in te schrijven. ' +
          'In plaats van de starttoets kan je ook slagen voor de OMPT-G-test met minstens 60 %.'] : [];
 
     if (!a1) return {
-      vraag: 'Heb je deelgenomen aan een start- of ijkingstoets?',
-      uitleg: `${opleiding(OPL).naam} heeft een <strong>starttoets</strong>: deelnemen is verplicht om te kunnen inschrijven. ` +
-              'Een deelnameattest blijft vijf academiejaren geldig.',
+      vraag: 'Aan welke toets wil je deelnemen?',
+      uitleg: `${opleiding(OPL).naam} heeft een <strong>starttoets</strong>: deelnemen aan een start- of ijkingstoets is verplicht om te kunnen inschrijven. ` +
+              'Welke toets je kiest, bepaalt mee of je remediëring zal moeten volgen.',
       opties: [
-        { id: 'eigen', label: 'Ja, aan de starttoets van deze opleiding', sub: naamToets(code) },
-        { id: 'ander', label: 'Ja, aan een andere start- of ijkingstoets' },
-        { id: 'nog', label: 'Nee, nog niet', sub: 'Ik wil nog deelnemen' },
-        { id: 'geen', label: 'Nee, en ik ga ook niet meer deelnemen' }
+        { id: 'eigen', label: 'Aan de starttoets van deze opleiding', sub: naamToets(code) },
+        { id: 'ander', label: 'Aan een andere start- of ijkingstoets', sub: 'bijvoorbeeld omdat je nog twijfelt tussen opleidingen' },
+        { id: 'geen', label: 'Ik wil geen toets afleggen', sub: 'Kan dat?' }
       ]
     };
 
-    if (a1 === 'nog') return {
-      uitkomst: 'blauw', titel: 'Schrijf je op tijd in voor de starttoets',
-      tekst: [
-        `De starttoets ${klein(t.naam)} vindt in 2027 twee keer plaats: op <strong>${SESSIES.s1}</strong> ` +
-        `(inschrijven tot ${SESSIES.s1deadline}) en op <strong>${SESSIES.s2}</strong> (inschrijven tot ${SESSIES.s2deadline}).`,
-        'Inschrijven is gratis en kan vanaf 15 januari. De deadlines zijn strikt: daarna kan je niet meer deelnemen. ' +
-        'Je mag aan beide sessies deelnemen, maar niet aan twee toetsen op dezelfde dag.',
-        'Na de toets krijg je een deelnameattest. Je resultaat volgt binnen zeven dagen. ' +
-        'Ten vroegste zes werkdagen na de toets kan je inschrijven voor de opleiding.'
-      ].concat(extraEt),
-      acties: [oefen],
-      links: [LINK.inschrijven, LINK.vind, [SITE + '/opleidingen/' + OPL + '/voorbereiding', 'Voorbereiding: oude toetsen en oefenreeksen']]
-    };
-
     if (a1 === 'eigen') {
-      if (!a2) return geslaagdVraag(code, 'de ' + klein(naamToets(code)));
-      if (a2 === 'ja') return {
-        uitkomst: 'groen', titel: 'Je kan inschrijven, zonder remediëring',
+      if (!a2) return watAlsVraag(code, deEigen, true);
+      if (a2 === 'slaagt') return {
+        uitkomst: 'groen', titel: 'Als je slaagt: je kan inschrijven zonder remediëring',
         tekst: [
-          'Je hebt deelgenomen én bent geslaagd voor de starttoets van je opleiding. Je kan inschrijven en hoeft geen remediëring te volgen.',
-          'Bewaar je deelnameattest: je legt het voor wanneer je inschrijft.'
+          'Slaag je voor de starttoets van je opleiding, dan kan je inschrijven en hoef je geen remediëring te volgen.',
+          'Je resultaat toont dat je voorkennis goed aansluit bij wat de opleiding verwacht: je start met vertrouwen. ' +
+          'Bewaar je deelnameattest; je legt het voor wanneer je inschrijft.'
         ].concat(code === 'ir' || code === 'ia'
-          ? ['Extra: aan KU Leuven krijg je als je slaagt voor deze starttoets een vrijstelling (eerder verworven kwalificatie) in de opleiding.']
+          ? ['Extra: aan KU Leuven krijg je een vrijstelling (eerder verworven kwalificatie) in de opleiding als je slaagt voor deze starttoets.']
           : []).concat(extraEt),
+        acties: [oefen],
         links: univLinks()
       };
-      return {
-        uitkomst: 'oranje', titel: 'Je kan inschrijven, maar je volgt verplichte remediëring',
-        tekst: remediering(code, [herkansing(code)]).concat(extraEt),
+      if (a2 === 'niet') return {
+        uitkomst: 'oranje', titel: 'Als je niet slaagt: je kan toch inschrijven, met verplichte remediëring',
+        tekst: remediering(code).concat([tweeKansen(code)]).concat(extraEt),
         acties: [oefen],
         links: univLinks().concat([LINK.reglement])
       };
+      return praktisch(code, extraEt, oefen);
     }
 
     if (a1 === 'ander') {
       if (!a2) {
         const opties = TOETSEN.filter(x => x.code !== code).map(x => ({ id: x.code, label: x.naam, sub: isStart(x.code) ? 'Starttoets' : 'IJkingstoets' }));
         return {
-          vraag: 'Aan welke toets heb je deelgenomen?',
+          vraag: 'Aan welke toets denk je?',
           uitleg: 'Deelnemen aan eender welke start- of ijkingstoets volstaat om te mogen inschrijven. ' +
-                  'Of je remediëring moet volgen, hangt af van de toets en je resultaat.',
+                  'Of je remediëring zal moeten volgen, hangt af van de toets en je resultaat.',
           opties, raster: true
         };
       }
-      return gevolgAndereToets(code, a2, a3, pad.slice(2), oefen, extraEt, false);
+      return gevolgAndereToets(code, a2, a3, oefen, extraEt, false);
     }
 
     if (a1 === 'geen') {
       if (!a2) return {
-        vraag: 'Voldoe je aan een van deze alternatieve voorwaarden?',
-        uitleg: 'Zonder deelnameattest kan je enkel inschrijven met een vrijstelling van deelname (een "standaarduitzondering").',
+        vraag: 'Geldt een van deze situaties voor jou?',
+        uitleg: 'Zonder start- of ijkingstoets kan je enkel inschrijven met een vrijstelling van deelname (een "standaarduitzondering"). ' +
+                'Die krijg je alleen in deze situaties.',
         opties: [
-          { id: 'arts', label: 'Ik nam deel aan het toelatingsexamen arts, tandarts of dierenarts', sub: 'Vlaamse of Franse Gemeenschap' },
-          { id: 'kms', label: 'Ik nam deel aan de toelatingsproef van de Koninklijke Militaire School' },
-          { id: 'irf', label: 'Ik nam deel aan het toelatingsexamen burgerlijk ingenieur van de Franse Gemeenschap' },
+          { id: 'arts', label: 'Ik doe (of deed) het toelatingsexamen arts, tandarts of dierenarts', sub: 'Vlaamse of Franse Gemeenschap' },
+          { id: 'kms', label: 'Ik doe (of deed) de toelatingsproef van de Koninklijke Militaire School' },
+          { id: 'irf', label: 'Ik doe (of deed) het toelatingsexamen burgerlijk ingenieur van de Franse Gemeenschap' },
           { id: 'sp60', label: 'Ik heb al 60 studiepunten behaald in een academische bachelor', sub: 'in België' },
           { id: 'herin', label: 'Ik schrijf me opnieuw in voor een opleiding die ik eerder volgde', sub: 'na een onderbreking of na dezelfde opleiding elders' },
           { id: 'geen', label: 'Nee, geen van deze' }
         ]
       };
-      if (EXAMENS[a2]) return gevolgAndereToets(code, a2, a3, pad.slice(2), oefen, extraEt, true);
+      if (EXAMENS[a2]) return gevolgAndereToets(code, a2, a3, oefen, extraEt, true);
       if (a2 === 'sp60') return {
-        uitkomst: 'blauw', titel: 'Vraag een standaarduitzondering aan',
+        uitkomst: 'blauw', titel: 'Je kan een standaarduitzondering aanvragen',
         tekst: [
           'Met 60 behaalde studiepunten in een academische bachelor kom je in aanmerking voor een vrijstelling van deelname aan de starttoets. ' +
           'Je vraagt die aan via de procedure van de universiteit waar je wil inschrijven, met de nodige bewijsstukken.',
           'Een vrijstelling van deelname betekent niet automatisch dat je ook geen remediëring moet volgen. ' +
-          'Dat is enkel zo als je kan instappen in een verkorte bachelor of als je studiepunten als gelijkwaardig aan de startcompetenties van de opleiding gelden. ' +
-          'De universiteit beslist daarover.'
+          'Dat is enkel zo als je kan instappen in een verkorte bachelor of als je studiepunten als gelijkwaardig aan de startcompetenties van de opleiding gelden.'
         ],
         links: univLinks().concat([LINK.alternatief])
       };
       if (a2 === 'herin') return {
-        uitkomst: 'groen', titel: 'Je bent vrijgesteld van deelname',
+        uitkomst: 'groen', titel: 'Je hoeft niet deel te nemen',
         tekst: [
           'Schrijf je je opnieuw in voor een opleiding met starttoets waarvoor je eerder al een diplomacontract had, ' +
           'dan ben je een herinschrijver. Herinschrijvers moeten niet deelnemen aan de starttoets.',
@@ -270,15 +286,15 @@
         links: univLinks().concat([LINK.reglement])
       };
       return {
-        uitkomst: 'rood', titel: 'Je kan (nog) niet inschrijven',
+        uitkomst: 'rood', titel: 'Zonder toets kan je niet inschrijven',
         tekst: [
-          'Zonder deelname aan een start- of ijkingstoets en zonder alternatieve voorwaarde kan je niet inschrijven. ' +
+          'Voor deze opleiding moet je deelnemen aan een start- of ijkingstoets. ' +
           'Remediëring volgen in de plaats van de toets kan niet.',
-          `Neem dus nog deel aan een toets: op ${SESSIES.s1} (inschrijven tot ${SESSIES.s1deadline}) ` +
-          `of op ${SESSIES.s2} (inschrijven tot ${SESSIES.s2deadline}).`,
-          'Kan je echt niet deelnemen, bijvoorbeeld door ziekte of overmacht? Dien dan een aanvraag in bij de uitzonderingscommissie ' +
-          'van de universiteit voor een uitzondering op basis van <strong>bijzondere individuele omstandigheden</strong>. ' +
-          'Ben je ziek op de dag van de toets, bezorg dan binnen drie werkdagen een attest.'
+          `Schrijf je dus in voor een toets: op ${SESSIES.s1} (inschrijven tot ${SESSIES.s1deadline}) ` +
+          `of op ${SESSIES.s2} (inschrijven tot ${SESSIES.s2deadline}). Inschrijven is gratis.`,
+          'Je hoeft niet te slagen om te kunnen inschrijven: deelnemen volstaat. Slaag je niet, dan volg je wel verplichte remediëring.',
+          'Kan je door ziekte of overmacht niet deelnemen? Bezorg dan binnen drie werkdagen na de toets een attest. ' +
+          'Je kan ook een uitzondering op basis van <strong>bijzondere individuele omstandigheden</strong> aanvragen bij de uitzonderingscommissie van de universiteit.'
         ],
         acties: [oefen],
         links: [LINK.inschrijven, LINK.vind].concat(univLinks())
@@ -288,78 +304,84 @@
   }
 
   // Gevolg van deelname aan een andere toets (of een toelatingsexamen) voor opleiding 'code'.
-  function gevolgAndereToets(code, bron, a, rest, oefen, extraEt, isExamen) {
+  function gevolgAndereToets(code, bron, a, oefen, extraEt, isExamen) {
     const soort = compat(code, bron);
+    const naamX = klein(toets(code).naam);
     const uitzondering = isExamen
       ? [`Deelname aan ${EXAMENS[bron].naam} geeft recht op een <strong>standaarduitzondering</strong>: ` +
-         'je bent vrijgesteld van deelname aan de starttoets. Vraag die aan via de procedure van je universiteit, met bewijsstukken.']
+         'je bent dan vrijgesteld van deelname aan de starttoets. Vraag die aan via de procedure van je universiteit, met bewijsstukken.']
       : [];
-    const deTotets = isExamen ? EXAMENS[bron].naam : 'de ' + klein(naamToets(bron));
-    const herk = isStart(code) ? [herkansing(code)] : [];
-    // titel: bij een toelatingsexamen vraag je eerst een standaarduitzondering aan
-    const titel = rest => isExamen ? 'Vraag een standaarduitzondering aan; ' + rest.replace(/^maar /, '') : 'Je kan inschrijven, ' + rest;
+    const deToets = isExamen ? EXAMENS[bron].naam : 'de ' + klein(naamToets(bron));
+    const beide = isExamen ? [] : [
+      'Twijfel je tussen opleidingen? Je mag aan twee toetsen deelnemen, één in juli en één in augustus. ' +
+      `Zo kan je zowel ${deToets} als de starttoets ${naamX} afleggen.`
+    ];
 
     if (soort === 'onbekend') return {
-      uitkomst: 'blauw', titel: titel('vraag na of je remediëring moet volgen'),
+      uitkomst: 'blauw', titel: 'Je kan inschrijven; vraag na of je remediëring zal moeten volgen',
       tekst: uitzondering.concat([
-        (isExamen ? '' : 'Deelname aan een start- of ijkingstoets volstaat om te mogen inschrijven. ') +
-        `De starttoets ${klein(toets(code).naam)} is nieuw vanaf 2027. ` +
+        (isExamen ? '' : 'Deelnemen aan een start- of ijkingstoets volstaat om te mogen inschrijven. ') +
+        `De starttoets ${naamX} is nieuw vanaf 2027. ` +
         'Op de website staat nog geen lijst van toetsen die hiermee compatibel zijn.',
-        'Was je niet geslaagd voor de starttoets van de opleiding zelf of voor een compatibele toets, dan legt de universiteit je verplichte remediëring op. ' +
-        'Vraag bij je universiteit na hoe ze met jouw toets omgaat, of neem nog deel aan de starttoets van de opleiding.'
-      ]).concat(herk),
+        'Slaag je niet voor de starttoets van de opleiding zelf of voor een compatibele toets, dan legt de universiteit je verplichte remediëring op. ' +
+        'Vraag bij je universiteit na hoe ze met jouw toets omgaat. Wil je zeker zijn, kies dan de starttoets van de opleiding zelf.'
+      ]).concat(beide),
       acties: [oefen],
       links: [LINK.compat].concat(univLinks())
     };
 
     if (soort === 'nee') return {
-      uitkomst: 'oranje', titel: titel('maar je volgt verplichte remediëring'),
+      uitkomst: 'oranje', titel: 'Je kan inschrijven, maar je zal sowieso remediëring volgen',
       tekst: uitzondering.concat([
-        (isExamen ? '' : 'Deelname aan een andere start- of ijkingstoets volstaat om te mogen inschrijven. ') +
-        `Maar ${deTotets} is <strong>niet compatibel</strong> met de starttoets ${klein(toets(code).naam)}. ` +
-        'Daarom moet je, wat je resultaat ook was, de verplichte remediëring van de opleiding volgen.'
+        (isExamen ? '' : 'Deelnemen aan een andere start- of ijkingstoets volstaat om te mogen inschrijven. ') +
+        `Maar ${deToets} is <strong>niet compatibel</strong> met de starttoets ${naamX}. ` +
+        'Daarom zal je, wat je resultaat ook is, de verplichte remediëring van de opleiding moeten volgen.'
       ]).concat(remediering(code).slice(1)).concat([
-        `Wil je de remediëring vermijden? Neem dan nog deel aan de starttoets ${klein(toets(code).naam)} ` +
-        `(${SESSIES.s1} of ${SESSIES.s2}) en slaag ervoor.`
-      ]).concat(extraEt),
+        `Wil je de remediëring vermijden? Neem dan (ook) deel aan de starttoets ${naamX} en slaag ervoor.`
+      ]).concat(beide).concat(extraEt),
       acties: [oefen],
       links: [LINK.compat].concat(univLinks())
     };
 
     // compatibel of gedeeltelijk compatibel: het resultaat telt
-    if (!a) return geslaagdVraag(bron, deTotets);
+    if (!a) {
+      const v = watAlsVraag(bron, deToets, false);
+      v.uitleg = `${Hoofd(deToets)} is <strong>${soort === 'gc' ? 'gedeeltelijk ' : ''}compatibel</strong> met de starttoets ${naamX}: ` +
+        'je resultaat telt dus mee. ' + v.uitleg;
+      return v;
+    }
+    const titel = rest => isExamen ? 'Met een standaarduitzondering: ' + rest : Hoofd(rest);
 
-    if (a === 'ja' && soort === 'c') return {
-      uitkomst: 'groen', titel: titel('zonder remediëring'),
+    if (a === 'slaagt' && soort === 'c') return {
+      uitkomst: 'groen', titel: titel('als je slaagt, volg je geen remediëring'),
       tekst: uitzondering.concat([
-        `${deTotets.charAt(0).toUpperCase() + deTotets.slice(1)} is <strong>compatibel</strong> met de starttoets ` +
-        `${klein(toets(code).naam)}. Omdat je geslaagd bent, hoef je geen remediëring te volgen.`
+        `${Hoofd(deToets)} is <strong>compatibel</strong> met de starttoets ${naamX}. ` +
+        'Slaag je ervoor, dan kan je inschrijven zonder remediëring.'
       ]).concat(extraEt),
-      links: [LINK.compat].concat(univLinks())
-    };
-
-    if (a === 'ja' && soort === 'gc') return {
-      uitkomst: 'oranje', titel: titel('maar je volgt remediëring chemie'),
-      tekst: uitzondering.concat([
-        `${deTotets.charAt(0).toUpperCase() + deTotets.slice(1)} is <strong>gedeeltelijk compatibel</strong>: ` +
-        'je bent geslaagd, maar die toets bevat geen chemie. Daarom moet je enkel de verplichte remediëring <strong>chemie</strong> volgen.',
-        'Remediëring zijn lessen en oefeningen, online of op de campus. Volg ze het liefst vóór de start van het academiejaar.'
-      ]),
       acties: [oefen],
       links: [LINK.compat].concat(univLinks())
     };
 
-    // niet geslaagd
-    return {
-      uitkomst: 'oranje', titel: titel('maar je volgt verplichte remediëring'),
+    if (a === 'slaagt') return {
+      uitkomst: 'oranje', titel: titel('als je slaagt, volg je enkel remediëring chemie'),
       tekst: uitzondering.concat([
-        `${deTotets.charAt(0).toUpperCase() + deTotets.slice(1)} is ${soort === 'gc' ? 'gedeeltelijk ' : ''}compatibel ` +
-        `met de starttoets ${klein(toets(code).naam)}, maar je was niet geslaagd.`
-      ]).concat(remediering(code).slice(0, 2)).concat(
+        `${Hoofd(deToets)} is <strong>gedeeltelijk compatibel</strong>: die toets bevat geen chemie. ` +
+        'Slaag je ervoor, dan moet je enkel de verplichte remediëring <strong>chemie</strong> volgen.',
+        'Remediëring zijn lessen en oefeningen, online of op de campus. Je volgt ze het best vóór de start van het academiejaar.'
+      ]).concat(beide),
+      acties: [oefen],
+      links: [LINK.compat].concat(univLinks())
+    };
+
+    return {
+      uitkomst: 'oranje', titel: titel('als je niet slaagt, volg je verplichte remediëring'),
+      tekst: uitzondering.concat([
+        `${Hoofd(deToets)} is ${soort === 'gc' ? 'gedeeltelijk ' : ''}compatibel met de starttoets ${naamX}. ` +
+        'Slaag je er niet voor, dan kan je toch inschrijven.'
+      ]).concat(remediering(code)).concat(
         soort === 'gc' ? ['Chemie moet je in elk geval remediëren, omdat die toets geen chemie bevat.'] : []
-      ).concat([
-        `Je kan ook nog deelnemen aan de starttoets ${klein(toets(code).naam)} (${SESSIES.s1} of ${SESSIES.s2}). ` +
-        'Slaag je daarvoor, dan vervalt de remediëring.'
+      ).concat(isExamen ? [] : [
+        `Je kan ook nog deelnemen aan de starttoets ${naamX}. Slaag je daarvoor, dan vervalt de remediëring.`
       ]).concat(extraEt),
       acties: [oefen],
       links: [LINK.compat, LINK.reglement].concat(univLinks())
@@ -372,48 +394,51 @@
     const oefen = { href: 'index.html#/toets/' + code, label: 'Oefen een echte vraag van de ijkingstoets ' + klein(t.naam) };
 
     if (!a1) return {
-      vraag: 'Heb je deelgenomen aan de ijkingstoets?',
+      vraag: 'Aan welke toets wil je deelnemen?',
       uitleg: `${opleiding(OPL).naam} heeft een <strong>ijkingstoets</strong>: niet verplicht, wel sterk aanbevolen. ` +
               'Je kan inschrijven, wat je resultaat ook is.',
       opties: [
-        { id: 'ja', label: 'Ja, aan de ijkingstoets van deze opleiding', sub: naamToets(code) },
-        { id: 'ander', label: 'Ja, aan een andere start- of ijkingstoets' },
-        { id: 'nee', label: 'Nee' }
+        { id: 'eigen', label: 'Aan de ijkingstoets van deze opleiding', sub: naamToets(code) },
+        { id: 'ander', label: 'Aan een andere start- of ijkingstoets', sub: 'bijvoorbeeld omdat je nog twijfelt tussen opleidingen' },
+        { id: 'geen', label: 'Ik wil geen toets afleggen', sub: 'Kan dat?' }
       ]
     };
 
-    if (a1 === 'ja') {
-      if (!a2) return geslaagdVraag(code, 'de ' + klein(naamToets(code)));
-      if (a2 === 'ja') return {
-        uitkomst: 'groen', titel: 'Je kan inschrijven en start goed voorbereid',
-        tekst: ['Je bent geslaagd voor de ijkingstoets: je voorkennis sluit goed aan bij wat de opleiding verwacht.',
+    if (a1 === 'eigen') {
+      if (!a2) return watAlsVraag(code, 'de ' + klein(naamToets(code)), true);
+      if (a2 === 'slaagt') return {
+        uitkomst: 'groen', titel: 'Als je slaagt: je start goed voorbereid',
+        tekst: ['Slaag je voor de ijkingstoets, dan sluit je voorkennis goed aan bij wat de opleiding verwacht. Je kan inschrijven en met vertrouwen starten.',
                 'Je deelnameattest is bovendien vijf academiejaren geldig, ook als je later toch kiest voor een opleiding met starttoets.'],
-        links: univLinks()
-      };
-      return {
-        uitkomst: 'blauw', titel: 'Je kan inschrijven; remediëring is vrijblijvend',
-        tekst: ['Ook als je niet geslaagd bent, kan je gewoon inschrijven. Bij een ijkingstoets is remediëring <strong>niet verplicht</strong>.',
-                'Je resultaat toont wel dat je voorkennis nog niet helemaal aansluit. Spijker die bij, bijvoorbeeld met een zomercursus of de ' +
-                'vrijblijvende remediëring van je universiteit. Bekijk ook goed de feedback in je resultaatmail: welke onderdelen gingen minder goed?',
-                'Twijfel je over je studiekeuze? Bespreek je resultaat dan met de studieadviseurs van de universiteit: ' +
-                'elke deelnemer heeft recht op een feedbackgesprek.'],
         acties: [oefen],
         links: univLinks()
       };
+      if (a2 === 'niet') return {
+        uitkomst: 'blauw', titel: 'Als je niet slaagt: je kan toch inschrijven; remediëring is vrijblijvend',
+        tekst: ['Ook als je niet slaagt, kan je gewoon inschrijven. Bij een ijkingstoets is remediëring <strong>niet verplicht</strong>.',
+                'Je resultaat toont dan wel dat je voorkennis nog niet helemaal aansluit. Je kan die bijspijkeren, bijvoorbeeld met een zomercursus of de ' +
+                'vrijblijvende remediëring van je universiteit. De feedback in je resultaatmail toont welke onderdelen minder goed gingen.',
+                'Je kan je resultaat ook bespreken met de studieadviseurs van een universiteit: ' +
+                'elke deelnemer heeft recht op een feedbackgesprek. Zo kan je je studiekeuze nog eens toetsen.'],
+        acties: [oefen],
+        links: univLinks()
+      };
+      return praktisch(code, [], oefen);
     }
     if (a1 === 'ander') return {
       uitkomst: 'blauw', titel: 'Je kan inschrijven',
       tekst: ['Voor een opleiding met ijkingstoets is deelname niet verplicht: je kan gewoon inschrijven.',
               `Een andere toets zegt wel minder over de voorkennis die ${klein(opleiding(OPL).naam)} verwacht. ` +
               `De ijkingstoets ${klein(t.naam)} vindt enkel plaats op ${SESSIES.s1} (inschrijven tot ${SESSIES.s1deadline}). ` +
-              'Je mag deelnemen aan twee verschillende toetsen, als ze niet op dezelfde dag vallen.'],
+              `Twijfel je tussen opleidingen? Je mag aan twee toetsen deelnemen: één in juli en een starttoets in augustus. ` +
+              'Twee toetsen op dezelfde dag kan niet.'],
       acties: [oefen],
       links: [LINK.inschrijven, LINK.vind]
     };
     return {
-      uitkomst: 'blauw', titel: 'Je kan inschrijven; deelnemen is wel aangeraden',
+      uitkomst: 'blauw', titel: 'Je kan inschrijven zonder toets; deelnemen is wel aangeraden',
       tekst: ['Voor een opleiding met ijkingstoets is deelname niet verplicht: je kan gewoon inschrijven.',
-              `Toch raden de universiteiten aan om deel te nemen. De toets toont of je goed voorbereid start. ` +
+              'Toch raden de universiteiten aan om deel te nemen. De toets toont of je goed voorbereid start. ' +
               `De ijkingstoets ${klein(t.naam)} vindt enkel plaats op <strong>${SESSIES.s1}</strong> ` +
               `(inschrijven tot ${SESSIES.s1deadline}). Inschrijven is gratis.`,
               'Bijkomend voordeel: met je deelnameattest kan je vijf academiejaren lang ook inschrijven voor een opleiding met starttoets.'],
@@ -460,7 +485,7 @@
   function toonKeuze() {
     $('kies').hidden = false;
     $('stap').hidden = true;
-    document.title = 'Wat na je start- of ijkingstoets? – interactief schema';
+    document.title = 'Wat betekent de start- of ijkingstoets voor jou? – interactief schema';
   }
 
   function bouwKeuze() {
@@ -527,12 +552,12 @@
         k.opties.map(op => `<li><a class="keuze" href="${hashVoor(slug, pad.concat(op.id))}">` +
           `<span class="naam">${esc(op.label)}</span>${op.sub ? `<span class="opl">${esc(op.sub)}</span>` : ''}</a></li>`).join('') +
         '</ul>';
-      document.title = k.vraag + ' – Wat na je toets?';
+      document.title = k.vraag + ' – Wat betekent de toets?';
     } else {
       const icoon = { groen: '✓', oranje: '!', blauw: 'i', rood: '✕' }[k.uitkomst];
       kaart.className = 'kaart uitkomst ' + k.uitkomst;
       kaart.innerHTML =
-        `<p class="soort">Jouw situatie</p>` +
+        `<p class="soort">Wat betekent dit?</p>` +
         `<div class="uitkomst-kop"><span class="icoon" aria-hidden="true">${icoon}</span>` +
         `<h1 id="kop" tabindex="-1">${esc(k.titel)}</h1></div>` +
         k.tekst.map(p => `<p>${p}</p>`).join('') +
@@ -540,7 +565,7 @@
         ((k.links || []).length ? '<div class="meer-info"><h2>Meer info</h2><ul>' +
           k.links.map(([u, l]) => `<li><a href="${u}" target="_blank" rel="noopener">${esc(l)}</a></li>`).join('') + '</ul></div>' : '') +
         `<p class="opnieuw"><a href="#/">Begin opnieuw</a> · <a href="${hashVoor(slug, [])}">Andere antwoorden voor ${esc(o.naam)}</a></p>`;
-      document.title = k.titel + ' – Wat na je toets?';
+      document.title = k.titel + ' – Wat betekent de toets?';
     }
     const kop = $('kop');
     if (kop && document.activeElement !== document.body) kop.focus({ preventScroll: true });

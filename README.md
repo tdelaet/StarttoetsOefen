@@ -14,7 +14,7 @@ open `index.html` via een webserver en het werkt.
 index.html   startscherm (toets kiezen), modulescherm en vraagscherm
 vragen.js    DE lijst van alle toetsen, hun modules en de demovragen; de app leest alleen dit
 app.js       logica: startscherm, zoeken op opleiding, modulekeuze, vraag, juist/fout-feedback
-schema.html  tweede pagina: interactief schema "Wat na je start- of ijkingstoets?"
+schema.html  tweede pagina: interactief schema "Wat betekent de start- of ijkingstoets voor jou?"
 schema.js    regels van het schema (compatibele toetsen, cesuren, uitzonderingen, data 2027)
 style.css    opmaak (voor beide pagina's)
 img/         figuren bij vragen, uitgesneden uit de oorspronkelijke pdf's
@@ -92,20 +92,21 @@ Waar mogelijk is een vraag gekozen die past bij de opleiding (indrukvaliditeit):
 de bio-ingenieurswetenschappen voor bio-ingenieur, ruimtelijk inzicht voor ingenieur-architect,
 een taalvraag voor logopedie, een economische context voor de economische toetsen, enzovoort.
 
-## Interactief schema: wat na je toets?
+## Interactief schema: wat betekent de toets voor jou?
 
-`schema.html` laat een student zijn situatie verkennen, zoals het
-[UGent-schema op Genially](https://view.genially.com/6477394b3e83c00011353abc), maar met de
-regels die voor alle Vlaamse universiteiten gelden. De student kiest een opleiding en beantwoordt
-een paar vragen: heeft hij deelgenomen aan de eigen toets, een andere toets of geen toets? Is hij geslaagd?
-Voldoet hij aan een alternatieve voorwaarde? Hij krijgt dan een van vier uitkomsten:
+`schema.html` is bedoeld voor studenten die de toets nog moeten afleggen. Zoals het
+[UGent-schema op Genially](https://view.genially.com/6477394b3e83c00011353abc) verkennen ze hun situatie
+stap voor stap, maar met de regels die voor alle Vlaamse universiteiten gelden. De student kiest een opleiding
+en daarna aan welke toets hij wil deelnemen: de toets van de opleiding, een andere toets (bv. omdat hij nog twijfelt)
+of geen toets. Vervolgens kiest hij *Wat als je slaagt?*, *Wat als je niet slaagt?* of *Wanneer en hoe neem je deel?*
+Wie geen toets wil afleggen, ziet of een alternatieve voorwaarde geldt. Elk pad eindigt in een van vier uitkomsten:
 
-- **groen**: inschrijven zonder remediëring;
-- **oranje**: inschrijven met verplichte remediëring (wiskunde, chemie of beide);
-- **blauw**: inschrijven, met advies (ijkingstoets, nog deelnemen, nieuwe toets zonder compatibiliteitslijst, …);
-- **rood**: (nog) niet inschrijven; neem deel aan een toets of vraag een uitzondering aan.
+- **groen**: je kan inschrijven zonder remediëring;
+- **oranje**: je kan inschrijven, maar volgt verplichte remediëring (wiskunde, chemie of beide);
+- **blauw**: je kan inschrijven, met advies (ijkingstoets, praktische info, nieuwe toets zonder compatibiliteitslijst, …);
+- **rood**: zonder toets kan je niet inschrijven.
 
-Elke stap heeft een eigen link, bv. `schema.html#/biomedische-wetenschappen/ander/bi/ja`.
+Elke stap heeft een eigen link, bv. `schema.html#/biomedische-wetenschappen/ander/bi/slaagt`.
 
 Alle regels staan bovenaan in `schema.js` en komen van starttoets-ijkingstoets.be (december 2026):
 
