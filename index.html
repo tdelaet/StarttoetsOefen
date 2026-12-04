@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Oefen een vraag van de start- en ijkingstoets</title>
+<meta name="description" content="Kies je start- of ijkingstoets en los een echte vraag op uit de meest recente toets.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="kop">
+    <a class="titel" href="#/">Oefen een vraag van de start- en ijkingstoets</a>
+  </header>
+
+  <!-- Startscherm: kies een toets -->
+  <main id="start" hidden>
+    <section class="intro">
+      <h1>Welke toets ga je afleggen?</h1>
+      <p>Kies je toets en probeer een echte vraag uit de meest recente toets die op
+        <a href="https://www.starttoets-ijkingstoets.be/" target="_blank" rel="noopener">starttoets-ijkingstoets.be</a>
+        staat. Weet je niet welke toets bij jouw opleiding hoort? Zoek dan op je opleiding.</p>
+      <label class="zoek">
+        <span class="sr">Zoek je opleiding</span>
+        <input id="zoek" type="search" placeholder="Zoek je opleiding, bv. biologie of handelsingenieur" autocomplete="off">
+      </label>
+    </section>
+
+    <section aria-labelledby="h-start">
+      <h2 id="h-start">Starttoetsen</h2>
+      <p class="uitleg">Verplicht, niet bindend: deelnemen is een voorwaarde om je in te schrijven. Slaag je niet, dan volg je verplichte remediëring.</p>
+      <ul class="toetsen" id="lijst-start"></ul>
+    </section>
+
+    <section aria-labelledby="h-ijk">
+      <h2 id="h-ijk">IJkingstoetsen</h2>
+      <p class="uitleg">Niet verplicht, wel sterk aanbevolen. Slaag je niet, dan kan je vrijblijvend remediëring volgen.</p>
+      <ul class="toetsen" id="lijst-ijk"></ul>
+    </section>
+
+    <p id="geen" class="geen" hidden>Geen toets gevonden voor die opleiding. Bekijk het
+      <a href="https://www.starttoets-ijkingstoets.be/vindjouwtoets" target="_blank" rel="noopener">volledige overzicht</a>.</p>
+  </main>
+
+  <!-- Vraagscherm -->
+  <main id="quiz" hidden>
+    <a class="terug" href="#/" id="terug">← Kies een andere toets</a>
+    <article class="kaart">
+      <p class="soort" id="q-soort"></p>
+      <h1 id="q-naam" tabindex="-1"></h1>
+      <p class="voor" id="q-voor"></p>
+
+      <div class="vraag" id="q-tekst"></div>
+      <div class="figuren" id="q-figuur"></div>
+      <p class="vraagzin" id="q-vraagzin" hidden></p>
+
+      <form id="q-form">
+        <fieldset>
+          <legend class="sr" id="q-legend">Kies één antwoord</legend>
+          <div class="opties" id="q-opties"></div>
+        </fieldset>
+        <div class="knoppen">
+          <button type="submit" id="q-check" disabled>Controleer</button>
+          <button type="button" id="q-opnieuw" class="tweede" hidden>Probeer opnieuw</button>
+          <button type="button" id="q-toon" class="tweede" hidden>Toon het juiste antwoord</button>
+        </div>
+      </form>
+
+      <div class="feedback" id="q-feedback" role="status" aria-live="polite"></div>
+
+      <footer class="bron">
+        <p id="q-bron"></p>
+        <p id="q-opmerking" hidden></p>
+        <p id="q-meer"></p>
+      </footer>
+    </article>
+  </main>
+
+  <footer class="voet">
+    <p>De vragen komen uit oude toetsen die gepubliceerd zijn op
+      <a href="https://www.starttoets-ijkingstoets.be/" target="_blank" rel="noopener">starttoets-ijkingstoets.be</a>.
+      Voor de volledige toetsen, formularia en meer oefenmateriaal: zie het tabblad <em>Voorbereiding</em> van je toets.</p>
+  </footer>
+</div>
+
+<script src="vragen.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
