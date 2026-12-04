@@ -159,3 +159,70 @@ a.knop:hover{filter:brightness(1.08)}
 .meer-info li{margin-bottom:3px;break-inside:avoid}
 .opnieuw{margin-top:18px !important;font-size:14px}
 a.knop:not(.tweede){background:var(--accent);color:#fff}
+
+/* =====================================================================
+   Huisstijl van starttoets-ijkingstoets.be
+   petrolblauwe balk bovenaan, witte kop met menu in kleine hoofdletters,
+   beige achtergrond, donkergrijze titels, bordeauxrode links, hoekige knoppen.
+   Deze regels staan bewust achteraan: ze overschrijven de basisstijl hierboven.
+   ===================================================================== */
+:root{
+  --bg:#f8f4ea; --card:#ffffff; --ink:#464646; --muted:#6a6a6a; --line:#e4ddcc;
+  --accent:#02769a; --accent-soft:#e1eff4; --link:#a81030; --oranje:#b5552a; --licht:#a9d8e3;
+}
+body{background:var(--bg);color:var(--ink);font-family:"Work Sans",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+a{color:var(--link)}
+a:hover{color:var(--accent)}
+h1,h2,.uitkomst-kop h1{font-family:"Space Grotesk",Georgia,"Times New Roman",serif;color:var(--ink)}
+h1{font-size:40px;font-weight:700;line-height:1.2;letter-spacing:0}
+h2{font-weight:500;color:var(--accent);font-size:24px;margin:34px 0 6px}
+@media (max-width:600px){h1{font-size:28px}}
+
+/* balk + kop over de volle breedte */
+.topbalk{height:16px;background:var(--accent)}
+.kop{background:#fff;margin:0;border-bottom:1px solid var(--line)}
+.kop-binnen{max-width:960px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.merk{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
+.merk img{height:64px;width:auto;display:block}
+.merk-tekst{display:flex;flex-direction:column;line-height:1.15;font-size:12px;font-weight:700;letter-spacing:.06em;text-transform:uppercase}
+.merk-tekst span:first-child{color:var(--accent)}
+.merk-tekst span:last-child{color:var(--link)}
+.nav{gap:4px 26px}
+.nav a{padding:6px 0;border:0;border-radius:0;font-size:12px;font-weight:700;letter-spacing:.4px;text-transform:uppercase;color:var(--ink);border-bottom:2px solid transparent}
+.nav a:hover{color:var(--accent)}
+.nav a[aria-current="page"]{background:none;color:var(--accent);border-bottom-color:var(--accent)}
+.wrap{padding-top:34px}
+
+/* decoratieve cirkels naast de intro, in de geest van de website */
+.intro{position:relative}
+.intro::before,.intro::after{content:"";position:absolute;border-radius:50%;pointer-events:none;z-index:-1}
+.intro::before{right:-10px;top:-30px;width:170px;height:170px;border:26px solid var(--licht);opacity:.7}
+.intro::after{right:120px;top:70px;width:70px;height:70px;background:var(--accent);opacity:.85}
+@media (max-width:820px){.intro::before,.intro::after{display:none}}
+.intro p{max-width:600px;font-size:17px}
+
+/* kaarten en labels */
+.uitleg{color:var(--muted)}
+.toets,.kaart,.keuze,.optie{border-radius:4px}
+.toets{border-color:var(--line)}
+.toets:hover,.toets:focus-visible{border-color:var(--accent);box-shadow:0 4px 14px rgba(2,118,154,.14)}
+.toets .code{background:var(--accent);color:#fff;border-radius:2px}
+.toets .aantal{background:var(--accent-soft);color:var(--accent);border-radius:2px}
+.soort{color:var(--oranje);font-weight:600;letter-spacing:.04em}
+.kaart{border-color:var(--line);padding:28px 32px 22px}
+.zoek input{border-radius:2px;border-color:#d6cfbd}
+.terug{color:var(--accent)}
+.spoor a{color:var(--muted)}
+
+/* knoppen: hoekig en petrolblauw */
+button,a.knop{border-radius:0;padding:11px 30px;font-weight:600}
+button,a.knop:not(.tweede){background:var(--accent);border-color:var(--accent);color:#fff}
+button.tweede,a.knop.tweede{background:#fff;color:var(--accent);border-color:var(--accent)}
+a.knop:hover{color:#fff}
+a.knop.tweede:hover{color:var(--accent)}
+
+/* uitkomsten: 'blauw' in de petrolkleur van de website */
+.uitkomst{--kleur:var(--accent);--zacht:var(--accent-soft)}
+.meer-info{border-radius:2px}
+
+.voet{border-top:1px solid var(--line);padding-top:16px}
