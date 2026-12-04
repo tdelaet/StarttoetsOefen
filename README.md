@@ -14,7 +14,9 @@ open `index.html` via een webserver en het werkt.
 index.html   startscherm (toets kiezen), modulescherm en vraagscherm
 vragen.js    DE lijst van alle toetsen, hun modules en de demovragen; de app leest alleen dit
 app.js       logica: startscherm, zoeken op opleiding, modulekeuze, vraag, juist/fout-feedback
-style.css    opmaak
+schema.html  tweede pagina: interactief schema "Wat na je start- of ijkingstoets?"
+schema.js    regels van het schema (compatibele toetsen, cesuren, uitzonderingen, data 2027)
+style.css    opmaak (voor beide pagina's)
 img/         figuren bij vragen, uitgesneden uit de oorspronkelijke pdf's
 .nojekyll    zorgt dat GitHub Pages de bestanden ongewijzigd publiceert
 ```
@@ -89,6 +91,37 @@ recentste Nederlandstalige toets biomedische wetenschappen en is vertaald. Dat s
 Waar mogelijk is een vraag gekozen die past bij de opleiding (indrukvaliditeit): een context uit
 de bio-ingenieurswetenschappen voor bio-ingenieur, ruimtelijk inzicht voor ingenieur-architect,
 een taalvraag voor logopedie, een economische context voor de economische toetsen, enzovoort.
+
+## Interactief schema: wat na je toets?
+
+`schema.html` laat een student zijn situatie verkennen, zoals het
+[UGent-schema op Genially](https://view.genially.com/6477394b3e83c00011353abc), maar met de
+regels die voor alle Vlaamse universiteiten gelden. De student kiest een opleiding en beantwoordt
+een paar vragen: heeft hij deelgenomen aan de eigen toets, een andere toets of geen toets? Is hij geslaagd?
+Voldoet hij aan een alternatieve voorwaarde? Hij krijgt dan een van vier uitkomsten:
+
+- **groen**: inschrijven zonder remediëring;
+- **oranje**: inschrijven met verplichte remediëring (wiskunde, chemie of beide);
+- **blauw**: inschrijven, met advies (ijkingstoets, nog deelnemen, nieuwe toets zonder compatibiliteitslijst, …);
+- **rood**: (nog) niet inschrijven; neem deel aan een toets of vraag een uitzondering aan.
+
+Elke stap heeft een eigen link, bv. `schema.html#/biomedische-wetenschappen/ander/bi/ja`.
+
+Alle regels staan bovenaan in `schema.js` en komen van starttoets-ijkingstoets.be (december 2026):
+
+| Gegeven | Bron |
+|---|---|
+| Data en deadlines 2027 | startpagina en /verplicht |
+| Welke opleidingen een starttoets hebben | /verplicht (nieuw in 2027: informatica/AI, revalidatie en kinesitherapie, Biomedical Sciences) |
+| Slaagdrempel per toets | tabblad *Resultaat & verder* van elke toets |
+| Compatibele en gedeeltelijk compatibele toetsen | /compatibele-toetsen |
+| Alternatieve voorwaarden | /alternatieve-voorwaarden en reglement art. 20 |
+| Remediëringsmodules, deelcesuren, vrijstelling van remediëring | reglement 2026-2027, art. 22, 23 en 26 |
+
+Bijwerken voor een nieuw jaar: pas `SESSIES` aan (data en deadlines), controleer `COMPAT` tegen
+/compatibele-toetsen en `CESUUR` tegen de tabbladen *Resultaat & verder*. Voor informatica/AI en
+revalidatie en kinesitherapie stond in december 2026 nog geen lijst met compatibele toetsen online
+(`COMPAT.wf` en `COMPAT.rw` zijn `null`). Het schema raadt studenten dan aan om het na te vragen bij de universiteit.
 
 ## Een vraag vervangen of toevoegen
 

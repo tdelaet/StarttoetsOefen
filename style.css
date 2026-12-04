@@ -120,3 +120,42 @@ a.knop:hover{filter:brightness(1.08)}
 .vraag .kaarten{font-family:ui-monospace,Consolas,"Courier New",monospace;font-size:20px;letter-spacing:.25em;text-align:center;margin:4px 0 10px}
 .vec{position:relative;font-style:italic}
 .vec::before{content:"→";position:absolute;left:0;right:0;top:-.85em;font-size:.75em;font-style:normal;text-align:center}
+
+/* ---------- navigatie tussen de twee pagina's ---------- */
+.nav{display:flex;flex-wrap:wrap;gap:6px}
+.nav a{font-size:14px;font-weight:600;color:var(--muted);text-decoration:none;padding:5px 12px;border-radius:999px;border:1px solid transparent}
+.nav a:hover{color:var(--accent)}
+.nav a[aria-current="page"]{color:var(--accent);background:var(--accent-soft);border-color:#c9d9ea}
+
+/* ---------- interactief schema ---------- */
+.spoor{list-style:none;margin:0 0 14px;padding:0;display:flex;flex-wrap:wrap;gap:4px 0;font-size:13.5px;color:var(--muted)}
+.spoor li{display:flex;align-items:center}
+.spoor li + li::before{content:"›";margin:0 8px;color:#a3a9b1}
+.spoor a{color:var(--muted)}
+.spoor a:hover{color:var(--accent)}
+.spoor [aria-current]{color:var(--ink);font-weight:600}
+
+.keuzes{list-style:none;margin:6px 0 4px;padding:0;display:grid;gap:10px}
+.keuzes.raster{grid-template-columns:repeat(auto-fill,minmax(250px,1fr))}
+.keuze{display:flex;flex-direction:column;gap:2px;height:100%;padding:13px 16px;border:1.5px solid var(--line);border-radius:10px;background:#fff;
+  color:inherit;text-decoration:none;transition:border-color .12s, background .12s}
+.keuze:hover,.keuze:focus-visible{border-color:var(--accent);background:var(--accent-soft);outline:none}
+.keuze .naam{font-weight:600;font-size:16.5px;line-height:1.35}
+.keuze .opl{font-size:13.5px;color:var(--muted)}
+
+.uitkomst{--kleur:var(--accent);--zacht:var(--accent-soft);border-top:6px solid var(--kleur)}
+.uitkomst.groen{--kleur:var(--ok);--zacht:var(--ok-soft)}
+.uitkomst.oranje{--kleur:#b45309;--zacht:#fdf1e3}
+.uitkomst.rood{--kleur:var(--nok);--zacht:var(--nok-soft)}
+.uitkomst .soort{color:var(--kleur)}
+.uitkomst-kop{display:flex;align-items:flex-start;gap:14px;margin:2px 0 14px}
+.uitkomst-kop h1{margin:0}
+.uitkomst .icoon{flex:none;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--kleur);color:#fff;font-weight:700;font-size:19px;margin-top:-1px}
+.uitkomst p{margin:0 0 12px;max-width:720px}
+.uitkomst .knoppen{margin:18px 0 6px}
+.meer-info{margin-top:20px;padding:14px 18px;background:var(--zacht);border-radius:10px}
+.meer-info h2{font-size:15px;margin:0 0 6px}
+.meer-info ul{margin:0;padding-left:20px;columns:2 260px;column-gap:28px;font-size:14.5px}
+.meer-info li{margin-bottom:3px;break-inside:avoid}
+.opnieuw{margin-top:18px !important;font-size:14px}
+a.knop:not(.tweede){background:var(--accent);color:#fff}

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wat na je start- of ijkingstoets? – interactief schema</title>
+<meta name="description" content="Ontdek of je kan inschrijven en of je remediëring moet volgen na je start- of ijkingstoets.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="wrap">
+
+  <header class="kop">
+    <nav class="nav" aria-label="Pagina's">
+      <a href="index.html">Oefen een vraag</a>
+      <a href="schema.html" aria-current="page">Wat na je toets?</a>
+    </nav>
+  </header>
+
+  <!-- Stap 0: kies je opleiding -->
+  <main id="kies" hidden>
+    <section class="intro">
+      <h1>Wat na je start- of ijkingstoets?</h1>
+      <p>Kan je inschrijven? Moet je remediëring volgen? Kies de opleiding waarvoor je wil inschrijven
+        en beantwoord een paar korte vragen. Zo ontdek je wat er voor jou geldt.</p>
+      <label class="zoek">
+        <span class="sr">Zoek je opleiding</span>
+        <input id="zoek-opl" type="search" placeholder="Zoek je opleiding, bv. kinesitherapie" autocomplete="off">
+      </label>
+    </section>
+
+    <section aria-labelledby="h-s-start">
+      <h2 id="h-s-start">Opleidingen met een starttoets</h2>
+      <p class="uitleg">Deelnemen is verplicht om in te schrijven. Slaag je niet, dan volg je verplichte remediëring.</p>
+      <ul class="toetsen" id="opl-start"></ul>
+    </section>
+
+    <section aria-labelledby="h-s-ijk">
+      <h2 id="h-s-ijk">Opleidingen met een ijkingstoets</h2>
+      <p class="uitleg">Deelnemen is niet verplicht, wel sterk aanbevolen. Remediëring is vrijblijvend.</p>
+      <ul class="toetsen" id="opl-ijk"></ul>
+    </section>
+
+    <section aria-labelledby="h-s-andere">
+      <h2 id="h-s-andere">Staat je opleiding er niet bij?</h2>
+      <ul class="toetsen">
+        <li><a class="toets" href="#/andere"><span class="naam">Een andere opleiding</span>
+          <span class="opl">Geen start- of ijkingstoets</span></a></li>
+      </ul>
+    </section>
+
+    <p id="opl-geen" class="geen" hidden>Geen opleiding gevonden. Kies dan <a href="#/andere">een andere opleiding</a>.</p>
+  </main>
+
+  <!-- Een vraag of een uitkomst -->
+  <main id="stap" hidden>
+    <a class="terug" href="#/" id="terug">← Kies een andere opleiding</a>
+    <ol class="spoor" id="spoor" aria-label="Jouw antwoorden"></ol>
+    <article class="kaart" id="kaart" aria-live="polite"></article>
+  </main>
+
+  <footer class="voet">
+    <p>Dit is een vereenvoudigd schema voor de toetsen van 2027 (academiejaar 2027-2028), gebaseerd op
+      <a href="https://www.starttoets-ijkingstoets.be/" target="_blank" rel="noopener">starttoets-ijkingstoets.be</a>
+      en het <a href="https://www.starttoets-ijkingstoets.be/nl/reglement" target="_blank" rel="noopener">reglement</a>.
+      Bij twijfel beslist de universiteit waar je inschrijft.</p>
+  </footer>
+</div>
+
+<script src="vragen.js"></script>
+<script src="schema.js"></script>
+</body>
+</html>
