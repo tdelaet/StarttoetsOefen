@@ -43,12 +43,24 @@
       <a href="https://www.starttoets-ijkingstoets.be/vindjouwtoets" target="_blank" rel="noopener">volledige overzicht</a>.</p>
   </main>
 
+  <!-- Modulescherm: kies een module van de toets -->
+  <main id="modules" hidden>
+    <a class="terug" href="#/" id="m-terug">← Kies een andere toets</a>
+    <p class="soort" id="m-soort"></p>
+    <h1 id="m-naam" tabindex="-1"></h1>
+    <p class="voor" id="m-voor"></p>
+    <p id="m-uitleg"></p>
+    <ul class="toetsen modulelijst" id="m-lijst"></ul>
+    <p class="uitleg" id="m-voetnoot" hidden></p>
+  </main>
+
   <!-- Vraagscherm -->
   <main id="quiz" hidden>
     <a class="terug" href="#/" id="terug">← Kies een andere toets</a>
     <article class="kaart">
       <p class="soort" id="q-soort"></p>
       <h1 id="q-naam" tabindex="-1"></h1>
+      <p class="module" id="q-module" hidden></p>
       <p class="voor" id="q-voor"></p>
 
       <div class="vraag" id="q-tekst"></div>
@@ -60,14 +72,14 @@
           <legend class="sr" id="q-legend">Kies één antwoord</legend>
           <div class="opties" id="q-opties"></div>
         </fieldset>
+        <div class="feedback" id="q-feedback" role="status" aria-live="polite"></div>
         <div class="knoppen">
           <button type="submit" id="q-check" disabled>Controleer</button>
           <button type="button" id="q-opnieuw" class="tweede" hidden>Probeer opnieuw</button>
           <button type="button" id="q-toon" class="tweede" hidden>Toon het juiste antwoord</button>
+          <a class="knop tweede" id="q-andere" href="#/" hidden>Kies een andere module</a>
         </div>
       </form>
-
-      <div class="feedback" id="q-feedback" role="status" aria-live="polite"></div>
 
       <footer class="bron">
         <p id="q-bron"></p>
